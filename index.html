@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Markdown to HTML Converter</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Markdown to HTML Converter</h1>
+  </header>
+  <main>
+    <section class="input-section">
+      <h2>Input Markdown (input.md)</h2>
+      <textarea id="markdown-input" aria-label="Markdown input" placeholder="Paste or write your markdown here..."></textarea>
+      <button id="convert-btn" aria-label="Convert Markdown to HTML">Convert</button>
+    </section>
+    <section class="output-section">
+      <h2>Rendered HTML</h2>
+      <article id="html-output" aria-live="polite"></article>
+    </section>
+  </main>
+  <footer>
+    <p>MIT Licensed &copy; 2024</p>
+  </footer>
+  <script>
+    // Function to fetch input.md from the repo root and load it into textarea
+    async function loadInputMarkdown() {
+      try {
+        const response = await fetch('input.md');
+        if (!response.ok) throw new Error('input.md not found');
+        const text = await response.text();
+        document.getElementById('markdown-input').value = text;
+        convertMarkdown();
+      } catch (error) {
+        // If input.md not found, leave textarea empty
+        console.warn('Could not load input.md:', error);
+      }
+    }
+
+    function convertMarkdown() {
+      const mdText = document.getElementById('markdown-input').value;
+      const html = marked.parse(mdText, { 
+        headerIds: true,
+        mangle: false
+      });
+      document.getElementById('html-output').innerHTML = html;
+    }
+
+    document.getElementById('convert-btn').addEventListener('click', convertMarkdown);
+
+    // Load input.md on page load
+    window.addEventListener('load', loadInputMarkdown);
+  </script>
+</body>
+</html>
